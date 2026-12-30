@@ -1,0 +1,10 @@
+{
+  "name": "Data Quality Copilot",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "make setup",
+  "forwardPorts": [8000]
+}

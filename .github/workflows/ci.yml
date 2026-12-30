@@ -1,0 +1,32 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: make setup
+      - run: make test
+      - run: make eval
+      - run: cd frontend && npm run build
+  image:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t copilot .
+      - name: Start the container and run the sample through it
+        run: |
+          docker run -d --name app -p 8000:8000 copilot
+          for i in $(seq 20); do curl -sf localhost:8000/api/health && break; sleep 1; done
+          curl -sf -X POST localhost:8000/api/datasets/sample | grep -q orders.csv
+          curl -sf localhost:8000/ | grep -q "Data Quality Copilot"
